@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capítulo 5: Sistemas Secuenciales - Presentación Profesional</title>
+    <!-- Tailwind CSS para diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconografía técnica -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+        
+        :root {
+            --primary: #1e40af;
+            --secondary: #3b82f6;
+            --dark: #0f172a;
+            --accent: #f59e0b;
+            --logic-high: #10b981;
+            --logic-low: #ef4444;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark);
+            color: #f8fafc;
+            margin: 0;
+            overflow: hidden; /* Controlamos el scroll mediante JS para las diapositivas */
+            user-select: none;
+        }
+
+        /* Estructura del Deck de Diapositivas */
+        .slide-deck {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 2000px;
+        }
+
+        .slide {
+            position: absolute;
+            width: 92%;
+            height: 86%;
+            background: white;
+            color: var(--dark);
+            border-radius: 2.5rem;
+            padding: 3.5rem;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8);
+            display: none;
+            flex-direction: column;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0;
+            transform: scale(0.9) translateY(40px);
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            z-index: 10;
+        }
+
+        /* Barra de Progreso Superior */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 6px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            transition: width 0.4s ease;
+            z-index: 100;
+        }
+
+        /* Controles de Navegación */
+        .controls {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1.5rem;
+            background: rgba(15, 23, 42, 0.95);
+            padding: 0.8rem 2.5rem;
+            border-radius: 9999px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 100;
+        }
+
+        .btn-nav {
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-nav:hover:not(.disabled) {
+            background: var(--primary);
+            transform: scale(1.15);
+        }
+
+        .btn-nav.disabled { opacity: 0.2; cursor: not-allowed; }
+
+        .fs-btn {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 800;
+            cursor: pointer;
+            z-index: 100;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Elementos Técnicos Visuales */
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .concept-card {
+            border-left: 6px solid var(--primary);
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 0 1.5rem 1.5rem 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .truth-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.85rem; }
+        .truth-table th { background: #f1f5f9; text-align: center; padding: 0.5rem; border: 1px solid #cbd5e1; }
+        .truth-table td { text-align: center; padding: 0.5rem; border: 1px solid #cbd5e1; font-family: 'JetBrains Mono'; }
+
+        /* Animaciones */
+        @keyframes revealUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reveal { animation: revealUp 0.8s ease-out forwards; }
+    </style>
+</head>
+<body>
+
+    <!-- Indicador de Progreso -->
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <!-- Botón Fullscreen -->
+    <button class="fs-btn uppercase tracking-widest" onclick="toggleFullScreen()">
+        <i class="fas fa-expand-alt mr-2"></i> Pantalla Completa
+    </button>
+
+    <div class="slide-deck" id="deck">
+        
+        <!-- DIAPOSITIVA 1: PORTADA -->
+        <div class="slide active flex flex-col items-center justify-center text-center bg-gradient-to-br from-slate-900 to-blue-900 !text-white">
+            <div class="reveal">
+                <div class="mb-6 px-4 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-black tracking-[0.3em] uppercase inline-block">
+                    INGENIERÍA DE SISTEMAS - SISTEMAS DIGITALES I
+                </div>
+                <h1 class="text-6xl md:text-8xl font-black mb-4 tracking-tighter uppercase">Capítulo 5</h1>
+                <h2 class="text-3xl md:text-5xl font-light text-blue-100/80 mb-16 tracking-wide">Sistemas Combinacionales y Secuenciales</h2>
+                <div class="flex justify-center gap-12 text-slate-400">
+                    <div class="text-center group"><i class="fas fa-memory text-4xl mb-2"></i><p class="text-[10px] font-bold">MEMORIA</p></div>
+                    <div class="text-center group"><i class="fas fa-history text-4xl mb-2"></i><p class="text-[10px] font-bold">ESTADOS</p></div>
+                    <div class="text-center group"><i class="fas fa-clock text-4xl mb-2"></i><p class="text-[10px] font-bold">TIEMPO</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 2: INTRODUCCIÓN - DIFERENCIAS -->
+        <div class="slide">
+            <header class="flex justify-between items-start mb-12 border-b pb-6">
+                <div>
+                    <p class="text-blue-600 font-black text-xs uppercase tracking-widest mb-2">Introducción</p>
+                    <h2 class="text-5xl font-extrabold text-slate-900">Evolución de la Lógica</h2>
+                </div>
+                <i class="fas fa-exchange-alt text-4xl text-slate-200"></i>
+            </header>
+            <div class="grid lg:grid-cols-2 gap-16">
+                <div class="space-y-8">
+                    <p class="text-2xl text-slate-600 leading-relaxed">
+                        A diferencia de los sistemas combinacionales, donde la salida depende **únicamente** de las entradas actuales, los sistemas secuenciales poseen **memoria**.
+                    </p>
+                    <div class="concept-card">
+                        <h4 class="font-bold text-slate-800 mb-2">Definición Técnica:</h4>
+                        <p class="text-sm text-slate-600">
+                            Un sistema secuencial es aquel cuyas salidas dependen tanto de las **entradas actuales** como del **estado anterior** (historia del sistema).
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-slate-50 rounded-[3rem] p-10 flex flex-col justify-center border-2 border-dashed border-slate-200">
+                    <h4 class="text-center font-bold text-slate-400 uppercase text-[10px] mb-6 tracking-widest">Diagrama de Bloques General</h4>
+                    <div class="flex items-center justify-center gap-4">
+                        <div class="w-32 h-20 bg-blue-600 rounded-xl text-white flex items-center justify-center font-bold shadow-lg">Lógica Combinacional</div>
+                        <i class="fas fa-long-arrow-alt-right text-slate-300"></i>
+                        <div class="w-32 h-20 bg-slate-800 rounded-xl text-white flex items-center justify-center font-bold shadow-lg">Elementos de Memoria</div>
+                    </div>
+                    <p class="text-center mt-6 text-[10px] italic text-slate-400">Realimentación (Feedback)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 3: 5.1 ANÁLISIS DE CIRCUITOS BIESTABLES S-R -->
+        <div class="slide">
+            <header class="flex justify-between items-start mb-8 border-b pb-6">
+                <div>
+                    <h3 class="text-blue-600 font-black text-xs uppercase tracking-widest mb-2">Sección 5.1</h3>
+                    <h2 class="text-4xl font-extrabold text-slate-900">Circuito Biestable S-R</h2>
+                </div>
+                <i class="fas fa-toggle-on text-4xl text-slate-200"></i>
+            </header>
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="space-y-6">
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        El biestable **S-R (Set-Reset)** es la unidad básica de almacenamiento. Puede mantener uno de dos estados estables indefinidamente mientras haya energía.
+                    </p>
+                    <div class="p-6 bg-slate-900 rounded-3xl text-white shadow-xl relative overflow-hidden">
+                        <h5 class="text-sky-400 font-bold mb-4 uppercase text-xs">Entradas de Control:</h5>
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex gap-4"><i class="fas fa-arrow-circle-up text-sky-500 mt-1"></i> <span>**S (Set):** Pone la salida Q en nivel alto (1).</span></li>
+                            <li class="flex gap-4"><i class="fas fa-arrow-circle-down text-sky-500 mt-1"></i> <span>**R (Reset):** Pone la salida Q en nivel bajo (0).</span></li>
+                        </ul>
+                        <i class="fas fa-microchip absolute -bottom-8 -right-8 text-8xl opacity-10"></i>
+                    </div>
+                </div>
+                <div class="bg-white border rounded-3xl p-6 shadow-sm">
+                    <h5 class="font-bold text-slate-400 uppercase text-[10px] mb-4 text-center">Tabla de Transición S-R</h5>
+                    <table class="truth-table">
+                        <thead>
+                            <tr><th>S</th><th>R</th><th>Q<sub>n+1</sub></th><th>Estado</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>0</td><td>Q<sub>n</sub></td><td class="text-blue-600">Memoria</td></tr>
+                            <tr><td>0</td><td>1</td><td>0</td><td class="text-slate-500">Reset</td></tr>
+                            <tr><td>1</td><td>0</td><td>1</td><td class="text-emerald-600">Set</td></tr>
+                            <tr class="bg-red-50"><td>1</td><td>1</td><td>?</td><td class="text-red-600 font-bold">PROHIBIDO</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 4: 5.2 CERROJO CON PUERTAS NAND Y NOR -->
+        <div class="slide">
+            <header class="mb-10 border-b pb-6">
+                <h2 class="text-5xl font-extrabold text-slate-900">5.2 Latches (Cerrojos)</h2>
+                <p class="text-slate-500 mt-2 italic">Implementación física con compuertas universales</p>
+            </header>
+            <div class="grid md:grid-cols-2 gap-12 h-full">
+                <div class="p-8 bg-blue-50 rounded-[2.5rem] border border-blue-100 flex flex-col items-center">
+                    <h4 class="font-black text-blue-900 mb-6 uppercase text-sm tracking-widest">LATCH NOR</h4>
+                    <!-- SVG Latch NOR diagram -->
+                    <svg viewBox="0 0 200 120" class="w-64 h-auto mb-6">
+                        <path d="M40 20 L70 20 C85 20 100 30 100 45 C100 60 85 70 70 70 L40 70 Z" fill="none" stroke="#1e40af" stroke-width="3" />
+                        <circle cx="110" cy="45" r="5" fill="none" stroke="#1e40af" stroke-width="2" />
+                        <path d="M40 80 L70 80 C85 80 100 90 100 105 C100 120 85 130 70 130 L40 130 Z" fill="none" stroke="#1e40af" stroke-width="3" />
+                        <circle cx="110" cy="105" r="5" fill="none" stroke="#1e40af" stroke-width="2" />
+                    </svg>
+                    <p class="text-xs text-slate-600 text-center">Entradas **Activas en Alto**. <br> El estado 0-0 mantiene la memoria.</p>
+                </div>
+                <div class="p-8 bg-slate-900 rounded-[2.5rem] flex flex-col items-center text-white">
+                    <h4 class="font-black text-sky-400 mb-6 uppercase text-sm tracking-widest">LATCH NAND</h4>
+                    <div class="flex-grow flex items-center justify-center">
+                        <i class="fas fa-lock text-6xl opacity-20"></i>
+                    </div>
+                    <p class="text-xs text-slate-400 text-center mt-6">Entradas **Activas en Bajo (S' R')**. <br> El estado 1-1 mantiene la memoria.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 5: 5.3 EL CONMUTADOR SIN REBOTE -->
+        <div class="slide">
+            <header class="flex justify-between items-start mb-12 border-b pb-6">
+                <div>
+                    <h3 class="text-blue-600 font-black text-xs uppercase tracking-widest mb-2">Sección 5.3</h3>
+                    <h2 class="text-5xl font-extrabold text-slate-900">Switch Debouncing</h2>
+                </div>
+                <i class="fas fa-wave-square text-4xl text-slate-200"></i>
+            </header>
+            <div class="grid lg:grid-cols-2 gap-16">
+                <div class="space-y-6">
+                    <p class="text-xl text-slate-600 leading-relaxed">
+                        Los pulsadores mecánicos no cierran el contacto instantáneamente; rebotan físicamente generando múltiples señales de "ruido".
+                    </p>
+                    <div class="p-6 bg-amber-50 rounded-2xl border-l-8 border-amber-500">
+                        <h5 class="font-bold text-amber-900 mb-2">El Problema:</h5>
+                        <p class="text-sm text-amber-800 italic">Un contador podría registrar 5 o 10 pulsos en lugar de uno solo debido a los rebotes mecánicos.</p>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-6">
+                    <h5 class="font-bold text-slate-400 uppercase text-[10px] tracking-widest">Solución con Biestable S-R</h5>
+                    <div class="bg-slate-50 p-8 rounded-[2rem] border">
+                        
+                        <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+                            Al usar un biestable S-R, el primer contacto (set) cambia la salida y los rebotes posteriores caen en el estado de "memoria" o "reset", ignorando el ruido.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 6: 5.4 EL FLIP FLOP -->
+        <div class="slide">
+            <header class="mb-10">
+                <h3 class="text-blue-600 font-black text-xs uppercase tracking-widest mb-2">Sección 5.4</h3>
+                <h2 class="text-5xl font-extrabold text-slate-900">El Flip-Flop</h2>
+            </header>
+            <p class="text-xl text-slate-600 mb-10">A diferencia del Latch (sensible al nivel), el Flip-Flop es un dispositivo **síncrono** disparado por el flanco (borde) de una señal de reloj (CLK).</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-6 bg-slate-50 border-2 border-slate-100 rounded-3xl hover:border-blue-400 transition-all">
+                    <h4 class="font-black text-blue-700 mb-4">D Flip-Flop</h4>
+                    <p class="text-xs text-slate-500">Retarda el dato (D) una señal de reloj. Es la base de los registros de almacenamiento.</p>
+                    <p class="mt-4 mono text-[10px] font-bold">Q<sub>n+1</sub> = D</p>
+                </div>
+                <div class="p-6 bg-slate-50 border-2 border-slate-100 rounded-3xl hover:border-blue-400 transition-all">
+                    <h4 class="font-black text-blue-700 mb-4">JK Flip-Flop</h4>
+                    <p class="text-xs text-slate-500">El más versátil. Incluye modo **Toggle** (Basculación) cuando J=1 y K=1.</p>
+                    <p class="mt-4 mono text-[10px] font-bold">Q<sub>n+1</sub> = JQ' + K'Q</p>
+                </div>
+                <div class="p-6 bg-slate-50 border-2 border-slate-100 rounded-3xl hover:border-blue-400 transition-all">
+                    <h4 class="font-black text-blue-700 mb-4">T Flip-Flop</h4>
+                    <p class="text-xs text-slate-500">Cambia de estado con cada pulso de reloj. Fundamental para divisores de frecuencia.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 7: 5.5 CIRCUITOS CONTADORES -->
+        <div class="slide">
+            <header class="flex justify-between items-start mb-8">
+                <div>
+                    <h3 class="text-blue-600 font-black text-xs uppercase tracking-widest mb-2">Sección 5.5</h3>
+                    <h2 class="text-4xl font-extrabold text-slate-900">Circuitos Contadores</h2>
+                </div>
+                <i class="fas fa-sort-numeric-up text-4xl text-slate-200"></i>
+            </header>
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="space-y-6">
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        Un contador es un sistema secuencial cíclico que progresa a través de una secuencia de estados predefinida.
+                    </p>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div class="p-6 bg-white border rounded-2xl shadow-sm">
+                            <h5 class="font-bold text-blue-800 flex items-center gap-3">
+                                <i class="fas fa-random"></i> Contadores Asíncronos
+                            </h5>
+                            <p class="text-xs text-slate-500 mt-2">Los FF se activan en cascada. El acarreo viaja de uno a otro (Ripple Counter).</p>
+                        </div>
+                        <div class="p-6 bg-white border rounded-2xl shadow-sm">
+                            <h5 class="font-bold text-blue-800 flex items-center gap-3">
+                                <i class="fas fa-sync"></i> Contadores Síncronos
+                            </h5>
+                            <p class="text-xs text-slate-500 mt-2">Todos los FF comparten la misma señal de reloj. Evitan retrasos de propagación acumulativos.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-900 rounded-3xl p-10 flex flex-col items-center justify-center text-center">
+                    <h5 class="text-sky-400 font-bold mb-6 text-sm uppercase tracking-widest">Simulación Visual de Conteo</h5>
+                    <div class="flex gap-4 mb-8">
+                        <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center font-black mono text-2xl" id="digit-1">0</div>
+                        <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center font-black mono text-2xl" id="digit-2">1</div>
+                        <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center font-black mono text-2xl" id="digit-3">0</div>
+                        <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center font-black mono text-2xl text-blue-600 shadow-[0_0_15px_#3b82f6]" id="digit-4">1</div>
+                    </div>
+                    <p class="text-slate-400 text-[10px] uppercase tracking-widest">Representación Binaria de un Contador Mod-16</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 8: EJEMPLOS EXPLICADOS -->
+        <div class="slide">
+            <header class="mb-10 border-b pb-6">
+                <h2 class="text-4xl font-extrabold text-slate-900">Ejemplos Paso a Paso</h2>
+            </header>
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <h4 class="text-xl font-bold text-blue-700">Análisis de un FF JK en modo Toggle</h4>
+                    <p class="text-slate-600 text-sm">Problema: ¿Qué sucede si conectamos J=1 y K=1 permanentemente?</p>
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4 p-4 bg-slate-50 border rounded-2xl">
+                            <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs">1</span>
+                            <span class="text-sm font-bold text-slate-700">Estado Inicial: Q=0.</span>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-slate-50 border rounded-2xl">
+                            <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs">2</span>
+                            <span class="text-sm font-bold text-slate-700">Llega flanco de reloj: Como J=K=1, Q cambia (Q=1).</span>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-slate-50 border rounded-2xl">
+                            <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs">3</span>
+                            <span class="text-sm font-bold text-slate-700">Llega siguiente flanco: Q vuelve a cambiar (Q=0).</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-blue-900 rounded-[3rem] p-12 text-white flex flex-col items-center justify-center shadow-2xl">
+                    <h5 class="text-blue-300 font-bold mb-6 uppercase text-xs tracking-widest">Resultado de Ingeniería</h5>
+                    <div class="text-4xl font-black mono text-center">División de Frecuencia por 2</div>
+                    <div class="mt-8 p-4 bg-white/10 rounded-xl text-center text-[10px] opacity-60">
+                        La salida Q tiene la mitad de la frecuencia que la señal CLK.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 9: APLICACIONES PRÁCTICAS -->
+        <div class="slide">
+            <h2 class="text-4xl font-extrabold text-slate-900 mb-12 border-b pb-6">Aplicaciones Industriales</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-8 bg-white border-2 border-slate-100 rounded-[2.5rem] shadow-sm hover:border-blue-500 transition-all text-center">
+                    <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl"><i class="fas fa-clock"></i></div>
+                    <h4 class="font-bold mb-2">Relojes Digitales</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">Uso de contadores síncronos para dividir la frecuencia de un cristal y contar segundos, minutos y horas.</p>
+                </div>
+                <div class="p-8 bg-white border-2 border-slate-100 rounded-[2.5rem] shadow-sm hover:border-blue-500 transition-all text-center">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl"><i class="fas fa-car"></i></div>
+                    <h4 class="font-bold mb-2">Control de Tráfico</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">Semáforos que cambian basados en máquinas de estado (FSM) programadas mediante Flip-Flops.</p>
+                </div>
+                <div class="p-8 bg-white border-2 border-slate-100 rounded-[2.5rem] shadow-sm hover:border-blue-500 transition-all text-center">
+                    <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl"><i class="fas fa-hdd"></i></div>
+                    <h4 class="font-bold mb-2">Registros de CPU</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">Bancos de registros en microprocesadores que guardan operandos temporales usando Flip-Flops D.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 10: CIERRE -->
+        <div class="slide bg-slate-900 !text-white flex flex-col items-center justify-center text-center">
+            <h2 class="text-6xl font-black mb-8 tracking-tighter uppercase">Capítulo 5 Concluido</h2>
+            <div class="w-24 h-2 bg-blue-500 rounded-full mb-12"></div>
+            <p class="text-slate-400 max-w-xl mx-auto mb-16 leading-relaxed">
+                Dominar los sistemas secuenciales es el paso crítico para pasar de la lógica de procesamiento simple al diseño de sistemas inteligentes con capacidad de almacenamiento y control de estados.
+            </p>
+            <button onclick="goToSlide(0)" class="px-10 py-4 bg-blue-600 rounded-full font-black hover:bg-blue-500 transition-all shadow-2xl uppercase tracking-widest text-xs">Reiniciar Presentación</button>
+        </div>
+
+    </div>
+
+    <!-- Controles Inferiores -->
+    <div class="controls">
+        <button class="btn-nav" id="prevBtn" onclick="prevSlide()"><i class="fas fa-chevron-left"></i></button>
+        <div class="flex items-center text-white px-2 font-black text-sm mono">
+            <span id="slideCounter">1</span> / 10
+        </div>
+        <button class="btn-nav" id="nextBtn" onclick="nextSlide()"><i class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <script>
+        // --- MOTOR DE DIAPOSITIVAS ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        /**
+         * Actualiza el estado visual del deck de diapositivas
+         */
+        function updateSlide() {
+            slides.forEach((s, i) => {
+                s.classList.toggle('active', i === currentSlide);
+            });
+            
+            // Actualizar barra de progreso superior
+            const percent = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = percent + "%";
+            
+            // Contador UI inferior
+            slideCounter.innerText = currentSlide + 1;
+
+            // Estados de botones (deshabilitar en extremos)
+            prevBtn.classList.toggle('disabled', currentSlide === 0);
+            nextBtn.classList.toggle('disabled', currentSlide === slides.length - 1);
+            
+            // Scroll reset para diapositivas con mucho contenido
+            slides[currentSlide].scrollTop = 0;
+        }
+
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateSlide(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateSlide(); } }
+        function goToSlide(n) { currentSlide = n; updateSlide(); }
+
+        // Navegación mediante teclado (Flechas y Espacio)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "ArrowRight" || e.key === " ") nextSlide();
+            if (e.key === "ArrowLeft") prevSlide();
+        });
+
+        // Soporte para pantalla completa
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error(`Error FS: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        // --- LÓGICA DE SIMULACIÓN DE CONTADOR (Diapositiva 7) ---
+        let count = 0;
+        setInterval(() => {
+            count = (count + 1) % 16;
+            const bin = count.toString(2).padStart(4, '0');
+            for(let i=1; i<=4; i++) {
+                const el = document.getElementById(`digit-${i}`);
+                if(el) {
+                    el.innerText = bin[i-1];
+                    el.classList.toggle('text-blue-600', bin[i-1] === '1');
+                    el.classList.toggle('shadow-[0_0_15px_#3b82f6]', bin[i-1] === '1');
+                }
+            }
+        }, 1000);
+
+        // Inicialización
+        updateSlide();
+    </script>
+</body>
+</html>
